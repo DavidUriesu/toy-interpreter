@@ -15,21 +15,21 @@ public class Controller {
     }
 
     public void allStep() throws MyException {
-        PrgState state = repo.getCrtPrg();
+        PrgState state = repo.getPrgList().getFirst();
 
-        repo.logPrgStateExec();
+        repo.logPrgStateExec(state);
         display(state);
 
         while (state.isNotCompleted()) {
             state.oneStep();
-            repo.logPrgStateExec();
+            repo.logPrgStateExec(state);
 
             var heap = state.getHeap();
             var roots = GarbageCollector.getAddrFromSymTable(
                     state.getSymTable().toMap().values());
             heap.setContent(GarbageCollector.safeGarbageCollector(roots, heap.getContent()));
 
-            repo.logPrgStateExec();
+            repo.logPrgStateExec(state);
             display(state);
         }
     }

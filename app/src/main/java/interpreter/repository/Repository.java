@@ -21,15 +21,22 @@ public class Repository implements IRepository {
     }
 
     @Override
-    public PrgState getCrtPrg() {
-        return programs.get(0);
+    public List<PrgState> getPrgList() {
+        return new ArrayList<>(programs);
     }
 
     @Override
-    public void logPrgStateExec() throws MyException {
+    public void setPrgList(List<PrgState> prgList) {
+        var copy = new ArrayList<>(prgList);
+        programs.clear();
+        programs.addAll(copy);
+    }
+
+    @Override
+    public void logPrgStateExec(PrgState state) throws MyException {
         try (var writer = new PrintWriter(
                 new BufferedWriter(new FileWriter(logFilePath, true)))) {
-            writer.println(getCrtPrg().toLogString());
+            writer.println(state.toLogString());
 
             if (writer.checkError()) {
                 throw new RepositoryException(

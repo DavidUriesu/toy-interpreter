@@ -35,7 +35,7 @@ class ControllerTest {
         PrgState state = createState(new NopStmt());
         Repository repository = new Repository(state, dir.resolve("log.txt").toString());
 
-        assertSame(state, repository.getCrtPrg());
+        assertEquals(List.of(state), repository.getPrgList());
     }
 
     @Test
@@ -172,10 +172,10 @@ class ControllerTest {
         Path log = dir.resolve("log.txt");
         Repository repository = new Repository(state, log.toString());
 
-        repository.logPrgStateExec();
+        repository.logPrgStateExec(state);
         String firstWrite = Files.readString(log);
 
-        repository.logPrgStateExec();
+        repository.logPrgStateExec(state);
 
         assertEquals(firstWrite + firstWrite, Files.readString(log));
     }
@@ -188,7 +188,7 @@ class ControllerTest {
         Repository repository = new Repository(state, dir.toString());
 
         assertThrows(RepositoryException.class,
-                () -> repository.logPrgStateExec());
+                () -> repository.logPrgStateExec(state));
     }
 
     @Test
