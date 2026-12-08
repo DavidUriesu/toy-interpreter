@@ -23,8 +23,8 @@ public class Main {
                 Examples.example7(),
                 Examples.example8(),
                 Examples.example9(),
-                Examples.example10()
-
+                Examples.example10(),
+                Examples.example11()
         );
 
         TextMenu menu = new TextMenu();

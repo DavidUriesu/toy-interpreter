@@ -238,6 +238,28 @@ public class Examples {
         );
     }
 
+    public static IStmt example11() {
+        var v = new VarExp("v");
+        var a = new VarExp("a");
+
+        IStmt child = sequence(
+                new WriteHeapStmt("a", new ValueExp(new IntValue(30))),
+                new AssignStmt("v", new ValueExp(new IntValue(32))),
+                new PrintStmt(v),
+                new PrintStmt(new ReadHeapExp(a))
+        );
+
+        return sequence(
+                new VarDeclStmt("v", new IntType()),
+                new VarDeclStmt("a", new RefType(new IntType())),
+                new AssignStmt("v", new ValueExp(new IntValue(10))),
+                new NewStmt("a", new ValueExp(new IntValue(22))),
+                new ForkStmt(child),
+                new PrintStmt(v),
+                new PrintStmt(new ReadHeapExp(a))
+        );
+    }
+
     private static IStmt sequence(IStmt first, IStmt... rest) {
         if (rest.length == 0) {
             return first;

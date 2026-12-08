@@ -3,6 +3,7 @@ package interpreter.controller;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
+import interpreter.model.exp.ReadHeapExp;
 import interpreter.model.exp.ValueExp;
 import interpreter.model.exp.VarExp;
 import interpreter.model.stmt.*;
@@ -81,7 +82,7 @@ class ControllerTest {
 
     @Test
     void allStepExecutesDeclarationAssignmentAndPrint()
-            throws MyException {
+            throws MyException, InterruptedException {
 
         IStmt program = new CompStmt(
                 new VarDeclStmt("v", new IntType()),
@@ -150,7 +151,7 @@ class ControllerTest {
         String contents = Files.readString(log);
 
         // Initial state + composition + declaration + print = four states.
-        assertEquals(7, contents.lines()
+        assertEquals(6, contents.lines()
                 .filter(line -> line.equals("ExeStack:"))
                 .count());
 
@@ -192,7 +193,7 @@ class ControllerTest {
     }
 
     @Test
-    void example6PrintsReferences() throws MyException {
+    void example6PrintsReferences() throws MyException, InterruptedException {
         var intType = new IntType();
 
         assertExampleOutput(Examples.example6(), List.of(
@@ -202,26 +203,26 @@ class ControllerTest {
     }
 
     @Test
-    void example7ReadsNestedReferences() throws MyException {
+    void example7ReadsNestedReferences() throws MyException, InterruptedException {
         assertExampleOutput(Examples.example7(), List.of(
                 new IntValue(20), new IntValue(25)
         ));
     }
 
     @Test
-    void example8ReadsTheUpdatedHeapValue() throws MyException {
+    void example8ReadsTheUpdatedHeapValue() throws MyException, InterruptedException {
         assertExampleOutput(Examples.example8(), List.of(
                 new IntValue(20), new IntValue(35)
         ));
     }
 
     @Test
-    void example9KeepsIndirectlyReachableValues() throws MyException {
+    void example9KeepsIndirectlyReachableValues() throws MyException, InterruptedException {
         assertExampleOutput(Examples.example9(), List.of(new IntValue(20)));
     }
 
     @Test
-    void example10CountsDownToZero() throws MyException {
+    void example10CountsDownToZero() throws MyException, InterruptedException {
         assertExampleOutput(Examples.example10(), List.of(
                 new IntValue(4), new IntValue(3), new IntValue(2),
                 new IntValue(1), new IntValue(0)
@@ -229,7 +230,7 @@ class ControllerTest {
     }
 
     private void assertExampleOutput(IStmt program, List<IValue> expected)
-            throws MyException {
+            throws MyException, InterruptedException {
         PrgState state = createState(program);
         var repository = new Repository(state, dir.resolve("example.log").toString());
         var controller = new Controller(repository, false);
@@ -237,5 +238,38 @@ class ControllerTest {
         controller.allStep();
 
         assertEquals(expected, state.getOut().toList());
+    }
+
+    @Test
+    void removeCompletedPrgKeepsOnlyRunningStates() throws Exception {
+        var finished = createState(new NopStmt());
+        finished.oneStep();
+        var running = createState(new NopStmt());
+
+        var repository = new Repository(running, dir.resolve("filter.log").toString());
+        var controller = new Controller(repository, false);
+
+        assertEquals(List.of(running),
+                controller.removeCompletedPrg(List.of(finished, running)));
+    }
+
+    @Test
+    void garbageCollectorKeepsCellReachableByChildAfterParentFinishes()
+            throws Exception {
+        var readX = new ReadHeapExp(new VarExp("x"));
+        var program = new CompStmt(
+                new VarDeclStmt("x", new RefType(new IntType())),
+                new CompStmt(
+                        new NewStmt("x", new ValueExp(new IntValue(42))),
+                        new ForkStmt(new PrintStmt(readX))
+                )
+        );
+        var parent = createState(program);
+        var repository = new Repository(parent, dir.resolve("child-gc.log").toString());
+        var controller = new Controller(repository, false);
+
+        controller.allStep();
+
+        assertEquals(List.of(new IntValue(42)), parent.getOut().toList());
     }
 }

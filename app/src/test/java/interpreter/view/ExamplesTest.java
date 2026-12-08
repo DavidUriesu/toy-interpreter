@@ -19,7 +19,7 @@ class ExamplesTest {
     @TempDir
     Path dir;
 
-    private PrgState run(IStmt program) throws MyException {
+    private PrgState run(IStmt program) throws MyException, InterruptedException {
         PrgState state = PrgState.of(program);
 
         Controller controller = new Controller(
@@ -32,7 +32,7 @@ class ExamplesTest {
     }
 
     @Test
-    void example1PrintsTwo() throws MyException {
+    void example1PrintsTwo() throws MyException, InterruptedException {
         PrgState state = run(Examples.example1());
 
         assertTrue(state.getExeStack().isEmpty());
@@ -41,7 +41,7 @@ class ExamplesTest {
     }
 
     @Test
-    void example2PrintsEighteen() throws MyException {
+    void example2PrintsEighteen() throws MyException, InterruptedException {
         PrgState state = run(Examples.example2());
 
         assertTrue(state.getExeStack().isEmpty());
@@ -50,7 +50,7 @@ class ExamplesTest {
     }
 
     @Test
-    void example3PrintsTwo() throws MyException {
+    void example3PrintsTwo() throws MyException, InterruptedException {
         PrgState state = run(Examples.example3());
 
         assertTrue(state.getExeStack().isEmpty());
@@ -86,10 +86,24 @@ class ExamplesTest {
     }
 
     @Test
-    void example5PrintsFive() throws MyException {
+    void example5PrintsFive() throws MyException, InterruptedException {
         PrgState state = run(Examples.example5());
 
         assertEquals(List.of(new IntValue(5)), state.getOut().toList());
         assertTrue(state.getExeStack().isEmpty());
+    }
+
+    @Test
+    void example11CopiesVariablesAndSharesHeap() throws Exception {
+        PrgState parent = run(Examples.example11());
+
+        var printed = parent.getOut().toList().stream()
+                .map(value -> ((IntValue) value).val())
+                .sorted()
+                .toList();
+
+        assertEquals(List.of(10, 30, 30, 32), printed);
+        assertEquals(new IntValue(10), parent.getSymTable().lookup("v"));
+        assertEquals(new IntValue(30), parent.getHeap().get(1));
     }
 }
