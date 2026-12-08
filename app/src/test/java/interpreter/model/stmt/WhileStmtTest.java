@@ -1,12 +1,10 @@
 package interpreter.model.stmt;
 
-import interpreter.controller.Controller;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.exp.*;
 import interpreter.model.value.IntValue;
-import interpreter.repository.Repository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -30,9 +28,8 @@ class WhileStmtTest {
         var state = PrgState.of(new WhileStmt(condition, body));
         state.getSymTable().put("v", new IntValue(start));
 
-        var controller = new Controller(new Repository(state, "unused.log"), false);
         for (int step = 0; step < 20 && ! state.getExeStack().isEmpty(); step++) {
-            controller.oneStep(state);
+            state.oneStep();
         }
 
         List<IntValue> expected = new ArrayList<>();
@@ -49,8 +46,7 @@ class WhileStmtTest {
     void nonBooleanConditionThrows() {
         var condition = new ValueExp(new IntValue(1));
         var state = PrgState.of(new WhileStmt(condition, new NopStmt()));
-        var controller = new Controller(new Repository(state, "unused.log"), false);
 
-        assertThrows(StatementException.class, () -> controller.oneStep(state));
+        assertThrows(StatementException.class, state::oneStep);
     }
 }

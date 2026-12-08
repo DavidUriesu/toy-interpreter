@@ -1,6 +1,8 @@
 package interpreter.model;
 
 import interpreter.exceptions.ADTException;
+import interpreter.exceptions.MyException;
+import interpreter.exceptions.StatementException;
 import interpreter.model.adt.MyDictionary;
 import interpreter.model.adt.MyHeap;
 import interpreter.model.adt.MyList;
@@ -67,5 +69,25 @@ class PrgStateTest {
         assertNotSame(first.getSymTable(), second.getSymTable());
         assertNotSame(first.getOut(), second.getOut());
         assertNotSame(first.getFileTable(), second.getFileTable());
+    }
+
+    @Test
+    void eachProgramStateGetsItsOwnId() {
+        PrgState first = PrgState.of(new NopStmt());
+        PrgState second = PrgState.of(new NopStmt());
+
+        assertNotEquals(first.getId(), second.getId());
+    }
+
+    @Test
+    void programStateFinishesAfterItsOnlyStatement() throws MyException {
+        PrgState state = PrgState.of(new NopStmt());
+
+        assertTrue(state.isNotCompleted());
+
+        state.oneStep();
+
+        assertFalse(state.isNotCompleted());
+        assertThrows(StatementException.class, state::oneStep);
     }
 }

@@ -1,12 +1,9 @@
 package interpreter.controller;
 
 import interpreter.exceptions.MyException;
-import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
-import interpreter.model.stmt.IStmt;
 import interpreter.repository.IRepository;
 
-import java.util.Optional;
 
 public class Controller {
     private final IRepository repo;
@@ -17,25 +14,14 @@ public class Controller {
         this.displayFlag = displayFlag;
     }
 
-    public Optional<PrgState> oneStep(PrgState state) throws MyException {
-        var stack = state.getExeStack();
-
-        if (stack.isEmpty()) {
-           throw new StatementException("Execution stack is empty");
-        }
-
-        IStmt statement = stack.pop();
-        return statement.execute(state);
-    }
-
     public void allStep() throws MyException {
         PrgState state = repo.getCrtPrg();
 
         repo.logPrgStateExec();
         display(state);
 
-        while (!state.getExeStack().isEmpty()) {
-            oneStep(state);
+        while (state.isNotCompleted()) {
+            state.oneStep();
             repo.logPrgStateExec();
 
             var heap = state.getHeap();

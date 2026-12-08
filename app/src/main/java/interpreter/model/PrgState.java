@@ -1,11 +1,14 @@
 package interpreter.model;
 
+import interpreter.exceptions.MyException;
+import interpreter.exceptions.StatementException;
 import interpreter.model.adt.*;
 import interpreter.model.stmt.IStmt;
 import interpreter.model.value.IValue;
 import interpreter.model.value.StringValue;
 
 import java.io.BufferedReader;
+import java.util.Optional;
 import java.util.TreeMap;
 
 public class PrgState {
@@ -13,8 +16,12 @@ public class PrgState {
     private IDictionary<String, IValue> symTable;
     private IList<IValue> out;
     private IDictionary<StringValue, BufferedReader> fileTable;
+
     private final IStmt originalProgram;
     private final IHeap heap;
+
+    private static int nextId = 1;
+    private final int id;
 
     public PrgState(IStack<IStmt> exeStack,
                      IDictionary<String, IValue> symTable,
@@ -28,6 +35,8 @@ public class PrgState {
         this.fileTable = fileTable;
         this.heap = heap;
         this.originalProgram = program;
+
+        this.id = newId();
 
         exeStack.push(program);
     }
@@ -81,7 +90,8 @@ public class PrgState {
 
     @Override
     public String toString() {
-        return "ExeStack: " + exeStack
+        return "Id: " + id
+                + "\nExeStack: " + exeStack
                 + "\nSymTable: " + symTable
                 + "\nOut: " + out
                 + "\nFileTable: " + fileTable;
@@ -89,6 +99,8 @@ public class PrgState {
 
     public String toLogString() {
         var sb = new StringBuilder();
+
+        sb.append("Id: ").append(id).append("\n");
 
         sb.append("ExeStack:\n");
         for (var statement : exeStack.toList()) {
@@ -121,4 +133,26 @@ public class PrgState {
     public IHeap getHeap() {
         return heap;
     }
+
+    private static synchronized int newId() {
+        return nextId++;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public boolean isNotCompleted() {
+        return !exeStack.isEmpty();
+    }
+
+    public Optional<PrgState> oneStep() throws MyException {
+        if (exeStack.isEmpty()) {
+            throw new StatementException("Execution stack is empty");
+        }
+
+        IStmt statement = exeStack.pop();
+        return statement.execute(this);
+    }
+
 }

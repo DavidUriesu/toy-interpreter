@@ -44,11 +44,7 @@ class ControllerTest {
                 new VarDeclStmt("x", new IntType())
         );
 
-        Controller controller = new Controller(
-                new Repository(state, dir.resolve("log.txt").toString()), false
-        );
-
-        assertTrue(controller.oneStep(state).isEmpty());
+        assertTrue(state.oneStep().isEmpty());
 
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(0), state.getSymTable().lookup("x"));
@@ -59,13 +55,9 @@ class ControllerTest {
         PrgState state = createState(new NopStmt());
         state.getExeStack().pop();
 
-        Controller controller = new Controller(
-                new Repository(state, dir.resolve("log.txt").toString()), false
-        );
-
         assertThrows(
                 StatementException.class,
-                () -> controller.oneStep(state)
+                state::oneStep
         );
     }
 
@@ -78,11 +70,7 @@ class ControllerTest {
 
         PrgState state = createState(new CompStmt(first, second));
 
-        Controller controller = new Controller(
-                new Repository(state, dir.resolve("log.txt").toString()), false
-        );
-
-        controller.oneStep(state);
+        state.oneStep();
 
         assertFalse(state.getSymTable().isDefined("x"));
         assertEquals(0, state.getOut().size());
