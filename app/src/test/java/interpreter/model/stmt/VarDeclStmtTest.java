@@ -19,7 +19,7 @@ class VarDeclStmtTest {
     @Test
     void integerDeclarationStoresZero() throws MyException {
         IStmt statement = new VarDeclStmt("x", new IntType());
-        assertSame(state, statement.execute(state));
+        assertTrue(statement.execute(state).isEmpty());
         assertEquals(new IntValue(0), state.getSymTable().lookup("x"));
     }
 

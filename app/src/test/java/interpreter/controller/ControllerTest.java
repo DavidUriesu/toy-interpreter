@@ -48,7 +48,7 @@ class ControllerTest {
                 new Repository(state, dir.resolve("log.txt").toString()), false
         );
 
-        assertSame(state, controller.oneStep(state));
+        assertTrue(controller.oneStep(state).isEmpty());
 
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(0), state.getSymTable().lookup("x"));

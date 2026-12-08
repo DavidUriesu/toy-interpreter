@@ -26,7 +26,7 @@ class AssignStmtTest {
 
         IStmt statement = new AssignStmt("x", new ValueExp(new IntValue(10)));
 
-        assertSame(state, statement.execute(state));
+        assertTrue(statement.execute(state).isEmpty());
         assertEquals(new IntValue(10), state.getSymTable().lookup("x"));
     }
 

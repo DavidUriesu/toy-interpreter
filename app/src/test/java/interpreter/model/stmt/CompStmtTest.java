@@ -20,7 +20,7 @@ class CompStmtTest {
 
         IStmt compound = new CompStmt(first, second);
 
-        assertSame(state, compound.execute(state));
+        assertTrue(compound.execute(state).isEmpty());
         assertSame(first, state.getExeStack().pop());
         assertSame(second, state.getExeStack().pop());
         assertSame(remaining, state.getExeStack().pop());

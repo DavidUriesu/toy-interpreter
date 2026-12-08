@@ -30,7 +30,7 @@ class IfStmtTest {
                 elseBranch
         );
 
-        assertSame(state, statement.execute(state));
+        assertTrue(statement.execute(state).isEmpty());
 
         assertSame(thenBranch, state.getExeStack().pop());
         assertSame(remaining, state.getExeStack().pop());

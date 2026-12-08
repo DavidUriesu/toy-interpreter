@@ -20,7 +20,7 @@ class PrintStmtTest {
         IStmt first = new PrintStmt(new ValueExp(new IntValue(10)));
         IStmt second = new PrintStmt(new ValueExp(new BoolValue(true)));
 
-        assertSame(state, first.execute(state));
+        assertTrue(first.execute(state).isEmpty());
         second.execute(state);
 
         assertEquals(2, state.getOut().size());

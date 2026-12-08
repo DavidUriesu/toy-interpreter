@@ -8,10 +8,11 @@ import interpreter.model.value.IntValue;
 import interpreter.model.value.StringValue;
 
 import java.io.IOException;
+import java.util.Optional;
 
 public record ReadFileStmt(IExp exp, String varName) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         var symbols = state.getSymTable();
 
         if (!symbols.isDefined(varName)) {
@@ -48,7 +49,7 @@ public record ReadFileStmt(IExp exp, String varName) implements IStmt {
                     "readFile: cannot read " + fileName + ": " + e.getMessage());
         }
 
-        return state;
+        return Optional.empty();
     }
 
     @Override

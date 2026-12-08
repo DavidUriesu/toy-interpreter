@@ -6,9 +6,11 @@ import interpreter.model.PrgState;
 import interpreter.model.exp.IExp;
 import interpreter.model.value.BoolValue;
 
+import java.util.Optional;
+
 public record WhileStmt(IExp cond, IStmt body) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         var value = cond.eval(state.getSymTable(), state.getHeap());
 
         if (!(value instanceof BoolValue(boolean condition))) {
@@ -21,7 +23,7 @@ public record WhileStmt(IExp cond, IStmt body) implements IStmt {
             stack.push(body);
         }
 
-        return state;
+        return Optional.empty();
     }
 
     @Override
